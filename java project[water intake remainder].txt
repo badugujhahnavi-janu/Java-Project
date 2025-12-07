@@ -1,0 +1,56 @@
+import java.util.Scanner;
+import java.util.Timer;
+import java.util.TimerTask;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
+public class WaterReminder {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        // Take user inputs
+        System.out.print("Enter reminder interval (minutes): ");
+        long intervalMinutes = sc.nextInt();
+
+        System.out.print("Enter start hour (24-hour format): ");
+        int startHour = sc.nextInt();
+
+        System.out.print("Enter end hour (24-hour format): ");
+        int endHour = sc.nextInt();
+
+        long REMINDER_INTERVAL_MS = intervalMinutes * 60 * 1000;
+
+        System.out.println("\nStarting Water Intake Reminder...");
+        System.out.printf("Reminders every %d minutes between %d:00 and %d:00.\n",
+                           intervalMinutes, startHour, endHour);
+
+        Timer timer = new Timer(true);
+
+        timer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                LocalTime now = LocalTime.now();
+                int currentHour = now.getHour();
+
+                if (currentHour >= startHour && currentHour < endHour) {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm:ss a");
+                    String formattedTime = now.format(formatter);
+                    System.out.printf("\n*** REMINDER (%s): 💦 Time to drink water! ***\n", formattedTime);
+                } else if (currentHour >= endHour) {
+                    System.out.printf("\n--- Reminder window ended at %d:00. Timer stopped. ---\n", endHour);
+                    timer.cancel();
+                }
+            }
+        }, 0, REMINDER_INTERVAL_MS);
+
+        try {
+            Thread.sleep(Long.MAX_VALUE);
+        } catch (InterruptedException e) {
+            System.out.println("Program interrupted.");
+        }
+
+        sc.close();
+    }
+}
